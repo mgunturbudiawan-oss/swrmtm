@@ -1,6 +1,6 @@
 <?php if (!defined('ABSPATH')) exit;
 /** Homepage. Data: sm_home_data() — markup: components/home/*. */
-$data = sm_home_data();
+$data = sm_home_data_cached();
 get_header();
 ?>
 <div class="container">
