@@ -1972,3 +1972,20 @@ li.is-unknown .aud-label { color: var(--gray-500); font-weight: 600; }
 li.is-unknown .aud-bar span { background: var(--gray-300); }
 .aud-note { margin: 14px 0 0; font-size: 12px; color: var(--gray-500); }
 .aud-note a { color: var(--gray-500); text-decoration: underline; }
+
+/* Index Berita (home.php): date-grouped list + filter bar */
+.indeks-sub { margin: -14px 0 18px; font-family: var(--serif); color: var(--gray-600); }
+.indeks-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px 0; margin-bottom: 8px; border-bottom: 1px solid var(--gray-200); }
+.indeks-filter label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--gray-500); }
+.indeks-filter input, .indeks-filter select { height: 38px; padding: 0 10px; border: 1px solid var(--gray-300); border-radius: 4px; background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: var(--gray-900); text-transform: none; letter-spacing: 0; }
+.indeks-filter button { height: 38px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
+.indeks-filter button:hover { background: var(--primary); }
+.indeks-reset { align-self: center; font-size: 13px; font-weight: 700; color: var(--gray-500); text-decoration: underline; }
+.indeks-date { margin: 26px 0 6px; padding-left: 10px; border-left: 4px solid var(--yellow); font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; color: var(--navy); }
+.indeks-list { list-style: none; margin: 0; padding: 0; }
+.indeks-list li { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--gray-200); }
+.indeks-time { grid-row: 1 / span 2; font-size: 13px; font-weight: 800; color: var(--gray-400); font-variant-numeric: tabular-nums; }
+.indeks-cat { grid-column: 2; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--sky); }
+.indeks-title { grid-column: 2; font-size: 16px; font-weight: 700; line-height: 1.35; color: var(--gray-900); }
+.indeks-title:hover { text-decoration: underline; }
+@media (max-width: 600px) { .indeks-filter label, .indeks-filter button { flex: 1 1 100%; } }

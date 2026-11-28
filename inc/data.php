@@ -36,7 +36,9 @@ function sm_home_data() {
     $feed_start = $show_top ? 5 : 1; // 0: headline, 1–4: Top Stories
     $feed = $is_real ? array_slice($items, $feed_start, $feed_count) : $pick($feed_start, $feed_count);
     $next_offset = $feed_start + count($feed);
-    $posts_url = get_permalink(get_option('page_for_posts')) ?: home_url('/?post_type=post');
+    // Index Berita: the "posts page" (Settings > Reading). get_permalink(0) would return the current post, so guard it.
+    $posts_page = (int) get_option('page_for_posts');
+    $posts_url = $posts_page ? get_permalink($posts_page) : home_url('/?post_type=post');
 
     // Second in-feed block: external aggregation OR a category of this site.
     $agg_items = array();
@@ -134,6 +136,9 @@ function sm_archive_data() {
         $crumb = 'Penulis';
     } elseif (is_archive()) {
         $title = wp_strip_all_tags(get_the_archive_title());
+        $crumb = $title;
+    } elseif (is_home() && get_option('page_for_posts')) {
+        $title = get_the_title(get_option('page_for_posts')); // "Index Berita" page
         $crumb = $title;
     } else {
         $title = 'Berita Terkini';
