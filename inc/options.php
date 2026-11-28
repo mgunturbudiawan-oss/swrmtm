@@ -196,6 +196,7 @@ function suaramaritim_option_fields() {
             'seo_twitter_site' => array('Akun X situs (contoh: @deliknews)', 'text', ''),
             'sitemap_enable' => array('Aktifkan sitemap tema (/sitemap.xml & /sitemap-news.xml). Matikan jika memakai sitemap dari plugin SEO.', 'checkbox', true),
             'news_publication_name' => array('Nama publikasi di Google News (kosong = nama situs)', 'text', ''),
+            'seo_google_verify' => array('Kode verifikasi Google Search Console (isi kodenya saja, contoh: 2yaVmh...SJRdWI — tanpa tag <meta>)', 'text', ''),
         ),
         'performa' => array(
             'skeleton_first_load' => array('Skeleton loading saat pertama kali membuka web', 'checkbox', true),
@@ -376,6 +377,14 @@ function sm_ad_sizes($slot) {
 /* =========================================================================
  * Header / footer code
  * ========================================================================= */
+
+/** Google Search Console verification: only the token is stored (HTML in settings is often blocked by server firewalls). */
+add_action('wp_head', function () {
+    $v = trim((string) sm_opt('seo_google_verify'));
+    if (preg_match('/content=["\']([^"\']+)/', $v, $m)) $v = $m[1]; // a full <meta> tag was pasted
+    $v = preg_replace('/^google-site-verification=/', '', $v);       // DNS-style value was pasted
+    if ($v !== '' && preg_match('/^[A-Za-z0-9_\-]{10,100}$/', $v)) echo '<meta name="google-site-verification" content="' . esc_attr($v) . '" />' . "\n";
+}, 1);
 
 add_action('wp_head', function () {
     $code = sm_opt('code_head');
