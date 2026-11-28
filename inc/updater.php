@@ -47,3 +47,56 @@ add_filter('upgrader_source_selection', function ($source, $remote_source, $upgr
     if ($wp_filesystem && $wp_filesystem->move($source, $dest, true)) return trailingslashit($dest);
     return new WP_Error('sm_update_rename', 'Gagal menyiapkan folder pembaruan tema.');
 }, 10, 4);
+
+/* ---- Admin page: Pengaturan Tema > Pembaruan Tema ---- */
+
+add_action('admin_menu', function () {
+    add_submenu_page('suaramaritim-settings', 'Pembaruan Tema', 'Pembaruan Tema', 'update_themes', 'sm-update', 'sm_update_admin_page');
+}, 20);
+
+add_action('admin_post_sm_check_update', function () {
+    if (!current_user_can('update_themes')) wp_die('Tidak diizinkan.');
+    check_admin_referer('sm_check_update');
+    delete_transient('sm_remote_theme_version');
+    delete_site_transient('update_themes');
+    wp_update_themes(); // re-runs the check above
+    wp_safe_redirect(admin_url('admin.php?page=sm-update&checked=1'));
+    exit;
+});
+
+function sm_update_admin_page() {
+    $slug = get_template();
+    $theme = wp_get_theme($slug);
+    $current = $theme->get('Version');
+    $upd = get_site_transient('update_themes');
+    $new = isset($upd->response[$slug]['new_version']) ? $upd->response[$slug]['new_version'] : '';
+    $remote = sm_update_remote_version();
+    ?>
+    <div class="wrap">
+      <h1>Pembaruan Tema</h1>
+      <?php if (!empty($_GET['checked'])) : ?><div class="notice notice-info is-dismissible"><p>Pengecekan ke GitHub selesai.</p></div><?php endif; ?>
+      <table class="widefat striped" style="max-width:560px">
+        <tr><th>Versi terpasang</th><td><strong><?php echo esc_html($current); ?></strong></td></tr>
+        <tr><th>Versi terbaru di GitHub</th><td><?php echo $remote ? esc_html($remote) : 'belum bisa dibaca'; ?></td></tr>
+        <tr><th>Sumber</th><td><a href="<?php echo esc_url('https://github.com/' . SM_UPDATE_REPO); ?>" target="_blank" rel="noopener"><?php echo esc_html(SM_UPDATE_REPO); ?></a></td></tr>
+      </table>
+      <p style="margin-top:16px">
+        <?php if ($new) : ?>
+          <a class="button button-primary button-hero" href="<?php echo esc_url(wp_nonce_url(self_admin_url('update.php?action=upgrade-theme&theme=' . rawurlencode($slug)), 'upgrade-theme_' . $slug)); ?>">Perbarui ke <?php echo esc_html($new); ?></a>
+        <?php else : ?>
+          <span style="color:#00a32a;font-weight:600">Tema sudah versi terbaru.</span>
+        <?php endif; ?>
+        <a class="button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=sm_check_update'), 'sm_check_update')); ?>">Cek pembaruan</a>
+      </p>
+    </div>
+    <?php
+}
+
+/** Dashboard notice when an update is waiting. */
+add_action('admin_notices', function () {
+    if (!current_user_can('update_themes')) return;
+    $upd = get_site_transient('update_themes');
+    $slug = get_template();
+    if (empty($upd->response[$slug]['new_version'])) return;
+    echo '<div class="notice notice-warning"><p>Tema SuaraMaritim versi <strong>' . esc_html($upd->response[$slug]['new_version']) . '</strong> tersedia. <a href="' . esc_url(admin_url('admin.php?page=sm-update')) . '">Perbarui sekarang</a></p></div>';
+});
