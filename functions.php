@@ -395,6 +395,7 @@ require_once get_template_directory() . '/inc/geo.php';
 require_once get_template_directory() . '/inc/staff.php';
 require_once get_template_directory() . '/inc/two-factor.php';
 require_once get_template_directory() . '/inc/webp.php';
+require_once get_template_directory() . '/inc/favicon.php';
 require_once get_template_directory() . '/inc/indeks.php';
 require_once get_template_directory() . '/inc/updater.php';
 require_once get_template_directory() . '/inc/performance.php';
