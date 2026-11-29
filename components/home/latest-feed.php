@@ -7,8 +7,9 @@
  */
 $p = sm_props($props, array(
     'items' => array(), 'title' => '', 'url' => '', 'has_more' => false, 'next_offset' => 0,
-    'ad_after' => 2, 'tv' => array(), 'agg' => array(),
+    'ad_after' => 2, 'tv' => array(), 'agg' => array(), 'foto' => array(),
 ));
+$foto = sm_props($p['foto'], array('items' => array(), 'title' => '', 'url' => '', 'after' => 5));
 $tv = sm_props($p['tv'], array('items' => array(), 'title' => '', 'url' => '', 'after' => 4));
 $agg = sm_props($p['agg'], array('items' => array(), 'block' => null, 'after' => 7));
 ?>
@@ -21,8 +22,9 @@ $agg = sm_props($p['agg'], array('items' => array(), 'block' => null, 'after' =>
 
       if ($pos === (int) $p['ad_after'] && sm_ad_active('home_infeed')) : ?><div class="feed-block"><?php sm_component('ui/ad', array('slot' => 'home_infeed')); ?></div><?php endif;
 
-      if ($pos === (int) $tv['after']) sm_component('home/tv-block', $tv);
+      if ($pos === (int) $tv['after']) sm_component('home/infographic-block', $tv);
       if ($pos === (int) $agg['after']) sm_component('home/agg-block', $agg);
+      if ($foto['items'] && $pos === (int) $foto['after']) sm_component('home/photo-block', $foto);
     endforeach; ?>
   </div>
   <?php if ($p['has_more']) : ?>

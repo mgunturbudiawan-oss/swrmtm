@@ -114,7 +114,16 @@ function suaramaritim_time($post_id) {
  * Returns a normalized list of items for the homepage.
  * Uses real posts when available, otherwise demo content so the layout stays complete.
  */
+/** Term id of the "Infografis" category (0 when it doesn't exist). Its posts live in the home Infografis block only. */
+function sm_infografis_term_id() {
+    static $id = null;
+    if ($id === null) { $t = get_term_by('slug', 'infografis', 'category'); $id = $t ? (int) $t->term_id : 0; }
+    return $id;
+}
+
 function suaramaritim_items($args = array(), $count = 6, $size = 'suaramaritim-card', $demo = true) {
+    // Lists of "news" (headline, Top Stories, feed, popular…) leave infographics out, unless a category is asked for explicitly.
+    if (!isset($args['cat']) && !isset($args['category_name']) && ($ig = sm_infografis_term_id())) $args['category__not_in'] = array($ig);
     $query = new WP_Query(array_merge(array(
         'post_type' => 'post',
         // Explicit: in admin-ajax.php (load more) WordPress counts as admin and would otherwise include scheduled and draft posts.
@@ -143,7 +152,7 @@ function suaramaritim_item_from_post($post, $size = 'suaramaritim-card') {
         'cat_url' => $cats ? get_category_link($cats[0]->term_id) : home_url('/'),
         'time' => suaramaritim_time($post->ID),
         'iso' => get_post_time('c', false, $post),
-        'author' => get_the_author_meta('display_name', $post->post_author),
+        'author' => function_exists('sm_author_name') ? sm_author_name($post->post_author) : get_the_author_meta('display_name', $post->post_author), // public byline name, never the login
         'excerpt' => wp_trim_words(get_the_excerpt($post), 24),
         'duration' => (string) get_post_meta($post->ID, 'duration', true),
     );
@@ -242,6 +251,7 @@ function suaramaritim_menu_tree() {
         array('title' => 'Video', 'url' => $c('video'), 'children' => array(
             array('title' => 'Video Terbaru', 'url' => $c('video')), array('title' => 'Wawancara', 'url' => $c('wawancara')),
             array('title' => 'Analisis', 'url' => $c('analisis')))),
+        array('title' => 'Foto', 'url' => $c('berita-foto'), 'children' => array()),
         array('title' => 'Opini', 'url' => $c('opini'), 'children' => array()),
         array('title' => 'Livestream', 'url' => get_theme_mod('suaramaritim_live_url', '#'), 'children' => array()),
         array('title' => 'Event', 'url' => $c('event'), 'children' => array()),
@@ -261,6 +271,7 @@ function suaramaritim_default_menu() {
     echo '<li><a href="' . esc_url(home_url('/?category_name=perikanan')) . '">Perikanan</a></li>';
     echo '<li><a href="' . esc_url(home_url('/?category_name=ekonomi-biru')) . '">Ekonomi Biru</a></li>';
     echo '<li><a href="' . esc_url(home_url('/?category_name=kepulauan')) . '">Kepulauan</a></li>';
+    echo '<li><a href="' . esc_url(home_url('/?category_name=berita-foto')) . '">Foto</a></li>';
     echo '<li><a href="' . esc_url(home_url('/?category_name=video')) . '">Video</a></li>';
     echo '</ul>';
 }
@@ -401,4 +412,5 @@ require_once get_template_directory() . '/inc/favicon.php';
 require_once get_template_directory() . '/inc/indeks.php';
 require_once get_template_directory() . '/inc/updater.php';
 require_once get_template_directory() . '/inc/performance.php';
+require_once get_template_directory() . '/inc/photos.php';
 require_once get_template_directory() . '/inc/demo.php';

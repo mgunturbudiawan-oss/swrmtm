@@ -69,12 +69,18 @@ function sm_home_data() {
             'next_offset' => $next_offset,
             'ad_after' => max(1, (int) sm_opt('ad_home_infeed_after')),
             'tv' => array(
-                'items' => sm_opt('home_tv_show') ? sm_items_from_cat(sm_opt('home_tv_cat'), 4, $pick(3, 4)) : array(),
+                'items' => sm_opt('home_tv_show') ? sm_items_from_cat(sm_opt('home_tv_cat'), 8, $pick(3, 4)) : array(),
                 'title' => sm_opt('home_tv_title'),
                 'url' => sm_cat_url(sm_opt('home_tv_cat')),
                 'after' => max(1, (int) sm_opt('home_tv_after')),
             ),
             'agg' => array('items' => $agg_items, 'block' => $agg_block, 'after' => max(1, (int) sm_opt('home_agg_after'))),
+            'foto' => array(
+                'items' => sm_opt('home_foto_show') ? sm_items_from_cat(sm_opt('home_foto_cat'), 5, array(), 'suaramaritim-wide') : array(),
+                'title' => sm_opt('home_foto_title'),
+                'url' => sm_cat_url(sm_opt('home_foto_cat')),
+                'after' => max(1, (int) sm_opt('home_foto_after')),
+            ),
         ),
         'sidebar' => array(
             'market' => array(

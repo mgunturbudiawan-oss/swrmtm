@@ -4,6 +4,7 @@
  * Props: paged (int)
  */
 $paged = (int) ($props['paged'] ?? 1);
+if (function_exists('sm_is_photo_archive') && sm_is_photo_archive()) { sm_component('archive/photo-grid', array('paged' => $paged)); return; } // Berita Foto
 if (!have_posts()) { sm_component('archive/empty'); return; }
 
 $i = 0;
