@@ -117,6 +117,8 @@ function suaramaritim_time($post_id) {
 function suaramaritim_items($args = array(), $count = 6, $size = 'suaramaritim-card', $demo = true) {
     $query = new WP_Query(array_merge(array(
         'post_type' => 'post',
+        // Explicit: in admin-ajax.php (load more) WordPress counts as admin and would otherwise include scheduled and draft posts.
+        'post_status' => 'publish',
         'posts_per_page' => $count,
         'ignore_sticky_posts' => true,
         'no_found_rows' => true,
