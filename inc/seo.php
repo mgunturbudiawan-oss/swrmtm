@@ -19,7 +19,23 @@ function suaramaritim_seo_plugin_active() {
 
 /* ---------- Helpers ---------- */
 
+/** Site-level description: tagline + footer "about" text. Used on the front page (also when it is a static page). */
+function suaramaritim_seo_site_description() {
+    $tagline = get_bloginfo('description') ?: get_theme_mod('suaramaritim_tagline', 'Berita Laut dan Kepulauan');
+    return wp_trim_words(get_bloginfo('name') . ' — ' . $tagline . '. ' . get_theme_mod('suaramaritim_footer_about', ''), 30, '…');
+}
+
+/** URL of the first published page matching one of the slugs, or ''. Used to link trust pages in structured data. */
+function suaramaritim_seo_page_url($slugs) {
+    foreach ((array) $slugs as $slug) {
+        $page = get_page_by_path($slug);
+        if ($page && $page->post_status === 'publish') return get_permalink($page);
+    }
+    return '';
+}
+
 function suaramaritim_seo_description() {
+    if (is_front_page()) return suaramaritim_seo_site_description();
     if (is_singular()) {
         $post = get_queried_object();
         $text = has_excerpt($post) ? get_the_excerpt($post) : wp_strip_all_tags(strip_shortcodes($post->post_content));
@@ -31,8 +47,7 @@ function suaramaritim_seo_description() {
     }
     if (is_author()) return sprintf('Kumpulan berita yang ditulis oleh %s di %s.', sm_author_name(get_queried_object_id()), get_bloginfo('name'));
     if (is_search()) return '';
-    $tagline = get_bloginfo('description') ?: get_theme_mod('suaramaritim_tagline', 'Berita Laut dan Kepulauan');
-    return wp_trim_words(get_bloginfo('name') . ' — ' . $tagline . '. ' . get_theme_mod('suaramaritim_footer_about', ''), 30, '…');
+    return suaramaritim_seo_site_description();
 }
 
 function suaramaritim_seo_canonical() {
@@ -109,6 +124,7 @@ add_action('wp_head', function () {
     $image = suaramaritim_seo_image();
     $title = wp_get_document_title();
     $type = is_singular('post') ? 'article' : 'website';
+    $og_title = (is_singular() && !is_front_page()) ? get_the_title(get_queried_object()) : $title;
 
     if ($desc) echo '<meta name="description" content="' . esc_attr($desc) . '">' . "\n";
     // WordPress prints the canonical for single posts/pages itself.
@@ -118,7 +134,7 @@ add_action('wp_head', function () {
     echo '<meta property="og:locale" content="' . esc_attr(get_locale()) . '">' . "\n";
     echo '<meta property="og:site_name" content="' . esc_attr(get_bloginfo('name')) . '">' . "\n";
     echo '<meta property="og:type" content="' . esc_attr($type) . '">' . "\n";
-    echo '<meta property="og:title" content="' . esc_attr(is_singular() ? get_the_title(get_queried_object()) : $title) . '">' . "\n";
+    echo '<meta property="og:title" content="' . esc_attr($og_title) . '">' . "\n";
     if ($desc) echo '<meta property="og:description" content="' . esc_attr($desc) . '">' . "\n";
     if ($canonical) echo '<meta property="og:url" content="' . esc_url($canonical) . '">' . "\n";
     if ($image) {
@@ -154,6 +170,18 @@ add_action('wp_head', function () {
     );
     if ($logo = suaramaritim_seo_logo()) $org['logo'] = $logo;
     if ($same = suaramaritim_seo_same_as()) $org['sameAs'] = $same;
+    // Editorial policies (Google News / schema.org NewsMediaOrganization trust signals), linked only if the page exists.
+    $policies = array(
+        'publishingPrinciples' => array('pedoman-media-siber', 'pedoman-pemberitaan-media-siber'),
+        'ethicsPolicy' => array('kode-etik', 'kode-etik-jurnalistik'),
+        'masthead' => array('redaksi', 'susunan-redaksi'),
+        'correctionsPolicy' => array('pedoman-media-siber', 'pedoman-pemberitaan-media-siber'),
+        'actionableFeedbackPolicy' => array('kontak', 'hubungi-kami'),
+    );
+    foreach ($policies as $prop => $slugs) {
+        if ($url = suaramaritim_seo_page_url($slugs)) $org[$prop] = $url;
+    }
+    $org['description'] = suaramaritim_seo_site_description();
     $graph[] = $org;
 
     $graph[] = array(
