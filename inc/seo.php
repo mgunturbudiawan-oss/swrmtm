@@ -129,7 +129,8 @@ add_action('wp_head', function () {
     if ($desc) echo '<meta name="description" content="' . esc_attr($desc) . '">' . "\n";
     // WordPress prints the canonical for single posts/pages itself.
     if ($canonical && !is_singular()) echo '<link rel="canonical" href="' . esc_url($canonical) . '">' . "\n";
-    if (is_search() || is_404()) echo '<meta name="robots" content="noindex, follow">' . "\n";
+    // Tag archives are thin (often one or two articles): keep them out of the index, but let crawlers follow their links.
+    if (is_search() || is_404() || is_tag()) echo '<meta name="robots" content="noindex, follow">' . "\n";
 
     echo '<meta property="og:locale" content="' . esc_attr(get_locale()) . '">' . "\n";
     echo '<meta property="og:site_name" content="' . esc_attr(get_bloginfo('name')) . '">' . "\n";
@@ -247,3 +248,8 @@ add_action('wp_head', function () {
     echo '<script type="application/ld+json">' . wp_json_encode(array('@context' => 'https://schema.org', '@graph' => $graph), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
 }, 3);
 
+
+/* Feeds are for readers' apps, not for search results. */
+add_action('template_redirect', function () {
+    if (is_feed() && !headers_sent()) header('X-Robots-Tag: noindex, follow', true);
+}, 1);

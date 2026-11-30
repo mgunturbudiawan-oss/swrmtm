@@ -233,7 +233,7 @@ function suaramaritim_menu_tree() {
         foreach ($children as $parent => $kids) if (isset($tree[$parent])) $tree[$parent]['children'] = $kids;
         return array_values($tree);
     }
-    $c = function ($slug) { return home_url('/?category_name=' . $slug); };
+    $c = 'sm_cat_href';
     return array(
         array('title' => 'Pasar', 'url' => $c('pasar'), 'children' => array(
             array('title' => 'Ringkasan Pasar', 'url' => $c('pasar')), array('title' => 'Saham Maritim', 'url' => $c('saham')),
@@ -258,6 +258,13 @@ function suaramaritim_menu_tree() {
     );
 }
 
+/** Pretty archive URL of a category slug (/category/slug/), also when the category doesn't exist yet. */
+function sm_cat_href($slug) {
+    $term = get_term_by('slug', $slug, 'category');
+    if ($term) return get_category_link($term->term_id);
+    return home_url('/category/' . rawurlencode($slug) . '/');
+}
+
 function suaramaritim_social_icons() {
     return sm_render('ui/social-icons');
 }
@@ -265,14 +272,14 @@ function suaramaritim_social_icons() {
 function suaramaritim_default_menu() {
     echo '<ul class="menu">';
     echo '<li><a href="' . esc_url(home_url('/')) . '">Beranda</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/?category_name=berita')) . '">Berita</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/?category_name=pasar')) . '">Pasar</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/?category_name=pelayaran')) . '">Pelayaran</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/?category_name=perikanan')) . '">Perikanan</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/?category_name=ekonomi-biru')) . '">Ekonomi Biru</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/?category_name=kepulauan')) . '">Kepulauan</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/?category_name=berita-foto')) . '">Foto</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/?category_name=video')) . '">Video</a></li>';
+    echo '<li><a href="' . esc_url(sm_cat_href('berita')) . '">Berita</a></li>';
+    echo '<li><a href="' . esc_url(sm_cat_href('pasar')) . '">Pasar</a></li>';
+    echo '<li><a href="' . esc_url(sm_cat_href('pelayaran')) . '">Pelayaran</a></li>';
+    echo '<li><a href="' . esc_url(sm_cat_href('perikanan')) . '">Perikanan</a></li>';
+    echo '<li><a href="' . esc_url(sm_cat_href('ekonomi-biru')) . '">Ekonomi Biru</a></li>';
+    echo '<li><a href="' . esc_url(sm_cat_href('kepulauan')) . '">Kepulauan</a></li>';
+    echo '<li><a href="' . esc_url(sm_cat_href('berita-foto')) . '">Foto</a></li>';
+    echo '<li><a href="' . esc_url(sm_cat_href('video')) . '">Video</a></li>';
     echo '</ul>';
 }
 

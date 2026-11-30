@@ -85,7 +85,7 @@ function suaramaritim_sitemap_build_index() {
     $pages = get_lastpostmodified('GMT', 'page');
     $add('sitemap-pages.xml', $pages ? suaramaritim_sitemap_date($pages) : '');
     $add('sitemap-categories.xml');
-    if (wp_count_terms(array('taxonomy' => 'post_tag', 'hide_empty' => true))) $add('sitemap-tags.xml');
+    // Tag archives are noindex (inc/seo.php), so they are not listed; /sitemap-tags.xml still answers if requested.
     return $out . '</sitemapindex>';
 }
 

@@ -48,7 +48,7 @@ $brand_name = get_bloginfo('name') ?: 'SuaraMaritim';
                     <span class="q-title">Tonton <?php echo esc_html($brand_name); ?> Live</span>
                     <span class="q-desc">Siaran langsung berita maritim, pasar, dan wawancara eksklusif.</span>
                 </a>
-                <a class="mega-quick" href="<?php echo esc_url(home_url('/?category_name=pasar')); ?>">
+                <a class="mega-quick" href="<?php echo esc_url(sm_cat_href('pasar')); ?>">
                     <span class="q-kicker">Pasar</span>
                     <span class="q-title">Data Pasar Terkini</span>
                     <span class="q-desc">Indeks saham, komoditas, dan mata uang.</span>
